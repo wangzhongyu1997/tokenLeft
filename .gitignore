@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src-tauri/target/
+.idea/
+*.log
+
+deepseek-home.html
+deepseek-official.ico
+*.zip

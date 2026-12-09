@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TokenLeft",
+  "version": "0.1.0",
+  "identifier": "com.tokenleft.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "TokenLeft",
+        "width": 360,
+        "height": 580,
+        "minWidth": 340,
+        "minHeight": 420,
+        "decorations": false,
+        "resizable": false,
+        "visible": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "transparent": true,
+        "backgroundColor": "#00000000"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "shortDescription": "Quiet AI usage monitor",
+    "category": "Utility"
+  }
+}
