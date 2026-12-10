@@ -63,7 +63,7 @@ API 钱包余额、订阅套餐额度、会话 tokens 分别展示，不用余�
 
 关闭窗口会隐藏到托盘，退出请使用托盘右键菜单。默认唤醒快捷键为 **`Ctrl + Alt + T`**。
 
-**当前系统支持：Windows 10 / 11。** 基于跨平台框架 Tauri，macOS / Linux 尚未完成适配与验证。仓库目前没有自动发布下载流程，可按下方步骤自行构建。
+**当前系统支持：Windows 10 / 11。** 基于跨平台框架 Tauri，macOS / Linux 尚未完成适配与验证。代码推送和 PR 会触发 GitHub Actions 自动测试、打包，也支持手动运行。前往 [Actions](https://github.com/wangzhongyu1997/tokenLeft/actions/workflows/build.yml)，打开成功的运行，在 Artifacts 下载 Windows 安装包（需登录 GitHub），解压后安装。产物保留 14 天；仅修改文档不会触发构建。目前尚未配置 Releases 自动发布，也可按下方步骤自行构建。
 
 ## 凭据与本地数据
 
