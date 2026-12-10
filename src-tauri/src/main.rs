@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod providers;
+mod history;
 use providers::Account;
 use serde::{Deserialize,Serialize};
 use std::{sync::Mutex,time::{Duration,Instant},fs};
@@ -47,7 +48,8 @@ fn register(app:&tauri::AppHandle,key:&str)->Result<(),String>{app.global_shortc
 }
 #[tauri::command] fn save_secret(id:String,secret:String)->Result<(),String>{if secret.trim().is_empty(){return Err("凭据不能为空".into());}keyring::Entry::new("TokenLeft",&id).map_err(|_|"无法访问凭据管理器")?.set_password(secret.trim()).map_err(|_|"保存凭据失败".into())}
 #[tauri::command] fn delete_secret(id:String)->Result<(),String>{match keyring::Entry::new("TokenLeft",&id).map_err(|_|"无法访问凭据管理器")?.delete_credential(){Ok(())|Err(keyring::Error::NoEntry)=>Ok(()),Err(_)=>Err("删除凭据失败".into())}}
-#[tauri::command] async fn fetch_account(account:Account)->Result<providers::Snapshot,String>{providers::fetch(account).await}
+#[tauri::command] async fn fetch_account(app:tauri::AppHandle,account:Account)->Result<providers::Snapshot,String>{let mut snapshot=providers::fetch(account).await?;let copy=snapshot.clone();let result=tauri::async_runtime::spawn_blocking(move||history::record(&app,&copy)).await;if !matches!(result,Ok(Ok(()))){snapshot.note=Some(format!("{} 历史保存失败，请检查本地存储权限。",snapshot.note.unwrap_or_default()));}Ok(snapshot)}
+#[tauri::command] async fn get_history(app:tauri::AppHandle,id:String)->Result<Vec<history::Sample>,String>{tauri::async_runtime::spawn_blocking(move||history::read(&app,&id)).await.map_err(|e|e.to_string())?}
 #[tauri::command] fn pause_dock(state:tauri::State<State>,paused:bool){state.dock.lock().unwrap().paused=paused;}
 fn dock_tick(app:&tauri::AppHandle){
     let state=app.state::<State>();if !state.config.lock().unwrap().dock{return;}
@@ -67,7 +69,7 @@ fn dock_tick(app:&tauri::AppHandle){
 fn main(){tauri::Builder::default()
     .plugin(tauri_plugin_autostart::Builder::new().args(["--background"]).build())
     .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-    .invoke_handler(tauri::generate_handler![get_config,save_config,save_secret,delete_secret,fetch_account,pause_dock])
+    .invoke_handler(tauri::generate_handler![get_config,save_config,save_secret,delete_secret,fetch_account,get_history,pause_dock])
     .setup(|app|{
         let path=app.path().app_config_dir()?.join("settings.json");let config=fs::read(path).ok().and_then(|b|serde_json::from_slice::<Config>(&b).ok()).unwrap_or_default();
         let w=app.get_webview_window("main").unwrap();let _=w.set_always_on_top(config.pinned);
