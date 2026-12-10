@@ -63,7 +63,7 @@ API 钱包余额、订阅套餐额度、会话 tokens 分别展示，不用余�
 
 关闭窗口会隐藏到托盘，退出请使用托盘右键菜单。默认唤醒快捷键为 **`Ctrl + Alt + T`**。
 
-**当前系统支持：Windows 10 / 11。** 基于跨平台框架 Tauri，macOS / Linux 尚未完成适配与验证。代码推送和 PR 会触发 GitHub Actions 自动测试、打包，也支持手动运行。前往 [Actions](https://github.com/wangzhongyu1997/tokenLeft/actions/workflows/build.yml)，打开成功的运行，在 Artifacts 下载 Windows 安装包（需登录 GitHub），解压后安装。产物保留 14 天；仅修改文档不会触发构建。目前尚未配置 Releases 自动发布，也可按下方步骤自行构建。
+**当前系统支持：Windows 10 / 11。** 基于跨平台框架 Tauri，macOS / Linux 尚未完成适配与验证。代码推送和 PR 会触发 GitHub Actions 自动测试、打包，也支持手动运行。前往 [Actions](https://github.com/wangzhongyu1997/tokenLeft/actions/workflows/build.yml)，打开成功的运行，在 Artifacts 下载 Windows 安装包（需登录 GitHub），解压后安装。产物保留 14 天；仅修改文档不会触发构建。推送 `v*` 版本标签会自动测试、打包并发布到 [Releases](https://github.com/wangzhongyu1997/tokenLeft/releases)，也可按下方步骤自行构建。
 
 ## 凭据与本地数据
 
@@ -106,3 +106,16 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 多平台余额接入方式参考 [CC Switch](https://github.com/farion1231/cc-switch)。DeepSeek 图标来自官网，各品牌标识归相应权利人所有。本项目为独立工具，不代表相关平台官方。
 
 欢迎在 [Issues](https://github.com/wangzhongyu1997/tokenLeft/issues) 提交问题或希望接入的平台。反馈查询问题时请提供平台、错误状态和脱敏后的响应结构，**不要上传 API Key、登录令牌或完整会话记录**。
+## 自动发布版本
+
+推送 `v*` 标签会触发 `.github/workflows/release.yml`：校验版本、运行前端和 Rust 测试、构建 Windows x64 安装包，最后发布 GitHub Release，附带安装包和 SHA-256 校验文件。不需要手动上传，也不需要额外配置个人 Token。
+
+发布前同步 `package.json`、`package-lock.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 和 `src-tauri/Cargo.lock` 的版本，并提交。标签必须与应用版本一致，否则工作流会停止。
+
+```powershell
+# 当前应用版本为 0.1.0，首次发布可使用：
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+`v0.2.0-beta.1` 这样的标签自动标为预发布（应用版本也应设为 `0.2.0-beta.1`）；`v0.2.0` 标为正式发布。构建失败不会发布，重复标签不覆盖已有 Release。安装包目前未配置代码签名。云端测试不能替代桌面交互实测。
